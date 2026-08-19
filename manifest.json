@@ -1,11 +1,11 @@
 {
-  "name": "My Savings Challenge Hub",
+  "name": "Savings Challenge Hub",
   "short_name": "Savings Hub",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#fff1f2",
-  "theme_color": "#f43f5e",
-  "description": "100 Envelope, 50 Shades and 52 Weeks savings challenges in one app.",
+  "background_color": "#fff7fb",
+  "theme_color": "#ec4899",
+  "description": "Original 100 Envelope, 50 Shades, and 52 Weeks savings challenges in one app.",
   "icons": [
     {
       "src": "app-logo.jpg",
