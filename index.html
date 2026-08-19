@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f43f5e">
+<meta name="description" content="My Savings Challenge Hub - 100 Envelope, 50 Shades and 52 Weeks savings challenges.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/jpeg" href="app-logo.jpg">
+<link rel="apple-touch-icon" href="app-logo.jpg">
+<title>My Savings Challenge Hub</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--rose:#f43f5e;--pink:#ec4899;--amber:#f59e0b}
+html{scroll-behavior:smooth}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.glass{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(226,232,240,.8)}
+.dark .glass{background:rgba(15,23,42,.82);border-color:rgba(51,65,85,.8)}
+.navbtn.active{background:#fff;color:#e11d48;box-shadow:0 2px 8px rgba(15,23,42,.1)}
+.dark .navbtn.active{background:#1e293b;color:#fb7185}
+.challenge-card{transition:.2s}
+.challenge-card:hover{transform:translateY(-3px)}
+.env-card{transition:.18s}
+.env-card:hover{transform:translateY(-2px)}
+.env-card.done{filter:saturate(.85)}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+#toast{transition:.25s}
+@media(max-width:640px){.safe-bottom{padding-bottom:calc(5rem + env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-rose-50 via-pink-50 to-amber-50 text-slate-800 dark:from-slate-950 dark:via-slate-900 dark:to-rose-950 dark:text-slate-100">
+
+<header class="sticky top-0 z-40 glass shadow-sm">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+    <button onclick="go('home')" class="flex items-center gap-2 text-left">
+      <img src="app-logo.jpg" alt="Savings Challenge Hub logo" class="w-10 h-10 rounded-2xl object-cover shadow-lg border-2 border-white/70">
+      <div><div class="font-black text-sm sm:text-base">Savings Challenge Hub</div><div class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400">3 challenges • 1 app</div></div>
+    </button>
+    <div class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-2xl p-1">
+      <button class="navbtn px-3 py-2 rounded-xl text-xs font-bold" data-page="home" onclick="go('home')">Dashboard</button>
+      <button class="navbtn px-3 py-2 rounded-xl text-xs font-bold" data-page="100" onclick="go('100')">100 Envelopes</button>
+      <button class="navbtn px-3 py-2 rounded-xl text-xs font-bold" data-page="50" onclick="go('50')">50 Shades</button>
+      <button class="navbtn px-3 py-2 rounded-xl text-xs font-bold" data-page="52" onclick="go('52')">52 Weeks</button>
+    </div>
+    <div class="flex items-center gap-2">
+      <select id="currency" onchange="changeCurrency(this.value)" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 rounded-xl px-2 py-2 outline-none">
+        <option value="PHP">₱ PHP</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option>
+      </select>
+      <button onclick="toggleDark()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800" title="Theme">🌙</button>
+      <button id="installBtn" onclick="installApp()" class="hidden sm:block px-3 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold">Install</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-3 sm:px-5 py-5 safe-bottom">
+  <section id="page-home" class="space-y-5">
+    <div class="rounded-[2rem] p-6 sm:p-10 text-white bg-gradient-to-br from-rose-500 via-pink-500 to-amber-500 shadow-2xl">
+      <div class="max-w-3xl">
+        <span class="inline-block bg-white/20 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">Your savings journey</span>
+        <h1 class="text-3xl sm:text-5xl font-black mt-3">Save your way. Track everything in one app.</h1>
+        <p class="mt-3 text-white/85 max-w-2xl">Your three savings challenges are combined into one mobile-friendly dashboard. Each challenge keeps its own progress while the dashboard shows your overall journey.</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-7">
+          <div class="bg-black/15 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold text-white/70">Combined Saved</div><div id="homeSaved" class="text-2xl font-black mt-1">₱0</div></div>
+          <div class="bg-black/15 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold text-white/70">Combined Goal</div><div id="homeGoal" class="text-2xl font-black mt-1">₱0</div></div>
+          <div class="bg-black/15 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold text-white/70">Completed</div><div id="homeCompleted" class="text-2xl font-black mt-1">0</div></div>
+          <div class="bg-black/15 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold text-white/70">Progress</div><div id="homePercent" class="text-2xl font-black mt-1">0%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-4">
+      <button onclick="go('100')" class="challenge-card glass rounded-3xl p-5 text-left">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 grid place-items-center text-2xl">✉️</div>
+        <h2 class="font-black text-xl mt-4">100 Envelope Challenge</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Random draw, streaks, analytics, notes and 100 customizable envelopes.</p>
+        <div class="mt-4 flex justify-between text-xs font-bold"><span id="card100Saved">₱0 saved</span><span id="card100Done">0/100</span></div>
+        <div class="h-2 bg-slate-200 dark:bg-slate-800 rounded-full mt-2"><div id="bar100" class="h-full bg-indigo-500 rounded-full" style="width:0%"></div></div>
+      </button>
+      <button onclick="go('50')" class="challenge-card glass rounded-3xl p-5 text-left">
+        <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 grid place-items-center text-2xl">💌</div>
+        <h2 class="font-black text-xl mt-4">50 Shades Challenge</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">50 editable envelopes with amounts, dates, seal/unseal progress and custom goal.</p>
+        <div class="mt-4 flex justify-between text-xs font-bold"><span id="card50Saved">₱0 saved</span><span id="card50Done">0/50</span></div>
+        <div class="h-2 bg-slate-200 dark:bg-slate-800 rounded-full mt-2"><div id="bar50" class="h-full bg-rose-500 rounded-full" style="width:0%"></div></div>
+      </button>
+      <button onclick="go('52')" class="challenge-card glass rounded-3xl p-5 text-left">
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-600 grid place-items-center text-2xl">📅</div>
+        <h2 class="font-black text-xl mt-4">52 Weeks Challenge</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Strategy presets, random week draw, milestones, notes and goal distribution.</p>
+        <div class="mt-4 flex justify-between text-xs font-bold"><span id="card52Saved">₱0 saved</span><span id="card52Done">0/52</span></div>
+        <div class="h-2 bg-slate-200 dark:bg-slate-800 rounded-full mt-2"><div id="bar52" class="h-full bg-amber-500 rounded-full" style="width:0%"></div></div>
+      </button>
+    </div>
+
+    <div class="glass rounded-3xl p-5">
+      <div class="flex items-center justify-between"><h2 class="font-black text-lg">Combined progress</h2><button onclick="exportAll()" class="text-xs font-bold text-rose-600">Backup All</button></div>
+      <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded-full mt-4 overflow-hidden"><div id="combinedBar" class="h-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500" style="width:0%"></div></div>
+      <p id="combinedText" class="text-xs text-slate-500 mt-2">Start any challenge to begin.</p>
+    </div>
+  </section>
+
+  <section id="page-100" class="hidden space-y-5">
+    <div class="rounded-[2rem] p-6 text-white bg-gradient-to-br from-indigo-600 via-violet-700 to-fuchsia-700">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div><span class="text-xs font-black uppercase tracking-wider text-indigo-200">Challenge 1</span><h1 class="text-3xl font-black mt-1">100 Envelope Savings</h1><p class="text-sm text-indigo-100 mt-1">Fill all 100 envelopes. Default amounts are ₱1 through ₱100.</p></div>
+        <button onclick="draw100()" class="px-5 py-3 rounded-2xl bg-amber-500 font-black shadow-lg">🎲 Pick Random</button>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+        <div class="bg-white/10 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold">Saved</div><div id="s100" class="text-2xl font-black">₱0</div></div>
+        <div class="bg-white/10 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold">Goal</div><div id="g100" class="text-2xl font-black">₱5,050</div></div>
+        <div class="bg-white/10 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold">Filled</div><div id="c100" class="text-2xl font-black">0/100</div></div>
+        <div class="bg-white/10 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold">Progress</div><div id="p100" class="text-2xl font-black">0%</div></div>
+      </div>
+    </div>
+    <div class="glass rounded-3xl p-4 flex flex-wrap gap-2 items-center">
+      <button onclick="bulk100(true)" class="px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold">Mark all done</button>
+      <button onclick="bulk100(false)" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Clear all</button>
+      <input id="search100" oninput="render100()" placeholder="Search envelope..." class="ml-auto px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none">
+    </div>
+    <div id="grid100" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+  </section>
+
+  <section id="page-50" class="hidden space-y-5">
+    <div class="rounded-[2rem] p-6 text-white bg-gradient-to-br from-rose-900 via-rose-800 to-pink-700">
+      <div class="flex flex-col md:flex-row justify-between gap-4">
+        <div><span class="text-xs font-black uppercase tracking-wider text-rose-200">Challenge 2</span><h1 class="text-3xl font-black mt-1">50 Shades of Savings</h1><p class="text-sm text-rose-100 mt-1">Edit each amount, add a date, and tap an envelope to seal it.</p></div>
+        <div class="bg-black/20 rounded-2xl p-4 min-w-[180px]"><div class="text-[10px] uppercase font-bold text-rose-200">Custom Goal</div><div class="flex items-center gap-1"><span>₱</span><input id="goal50" type="number" onchange="setGoal50(this.value)" class="w-full bg-transparent border-b border-rose-300 outline-none font-black text-xl"></div></div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+        <div class="bg-white/10 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold">Saved</div><div id="s50" class="text-2xl font-black">₱0</div></div>
+        <div class="bg-white/10 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold">Goal</div><div id="g50" class="text-2xl font-black">₱127,500</div></div>
+        <div class="bg-white/10 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold">Sealed</div><div id="c50" class="text-2xl font-black">0/50</div></div>
+        <div class="bg-white/10 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold">Remaining</div><div id="r50" class="text-2xl font-black">₱127,500</div></div>
+      </div>
+    </div>
+    <div class="flex gap-2"><button onclick="reset50()" class="px-3 py-2 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-700 text-xs font-bold">Reset 50 Shades</button></div>
+    <div id="grid50" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+  </section>
+
+  <section id="page-52" class="hidden space-y-5">
+    <div class="rounded-[2rem] p-6 text-white bg-gradient-to-br from-rose-500 via-pink-500 to-amber-500">
+      <div class="flex flex-col md:flex-row justify-between gap-4">
+        <div><span class="text-xs font-black uppercase tracking-wider text-rose-100">Challenge 3</span><h1 class="text-3xl font-black mt-1">52 Weeks Savings</h1><p class="text-sm text-rose-100 mt-1">Choose a strategy, adjust the goal, and save week by week.</p></div>
+        <button onclick="draw52()" class="px-5 py-3 rounded-2xl bg-white text-rose-600 font-black">🎁 Draw Random Week</button>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+        <div class="bg-black/15 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold">Saved</div><div id="s52" class="text-2xl font-black">₱0</div></div>
+        <div class="bg-black/15 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold">Goal</div><div class="text-2xl font-black"><span id="g52">₱137,800</span></div></div>
+        <div class="bg-black/15 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold">Weeks Done</div><div id="c52" class="text-2xl font-black">0/52</div></div>
+        <div class="bg-black/15 rounded-2xl p-4"><div class="text-[10px] uppercase font-bold">Progress</div><div id="p52" class="text-2xl font-black">0%</div></div>
+      </div>
+    </div>
+    <div class="glass rounded-3xl p-5 grid md:grid-cols-4 gap-3">
+      <div><label class="text-[10px] font-black uppercase text-slate-500">Strategy</label><select id="strategy52" onchange="regen52()" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold"><option value="linear">Standard</option><option value="flat">Flat Fixed</option><option value="reverse">Reverse</option></select></div>
+      <div><label class="text-[10px] font-black uppercase text-slate-500">Step</label><input id="step52" type="number" value="100" onchange="regen52()" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold"></div>
+      <div><label class="text-[10px] font-black uppercase text-slate-500">Total Goal</label><input id="goal52" type="number" onchange="goal52Changed(this.value)" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold"></div>
+      <div class="flex items-end"><button onclick="reset52()" class="w-full px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Reset 52 Weeks</button></div>
+    </div>
+    <div id="grid52" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+  </section>
+</main>
+
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 glass border-t p-2 pb-[calc(.5rem+env(safe-area-inset-bottom))]">
+  <div class="grid grid-cols-4 gap-1">
+    <button class="mobile-nav text-[10px] font-bold py-2 rounded-xl" onclick="go('home')">🏠<br>Home</button>
+    <button class="mobile-nav text-[10px] font-bold py-2 rounded-xl" onclick="go('100')">✉️<br>100</button>
+    <button class="mobile-nav text-[10px] font-bold py-2 rounded-xl" onclick="go('50')">💌<br>50</button>
+    <button class="mobile-nav text-[10px] font-bold py-2 rounded-xl" onclick="go('52')">📅<br>52</button>
+  </div>
+</nav>
+
+<div id="toast" class="fixed left-1/2 bottom-20 md:bottom-6 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-[100] px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl"></div>
+
+<script>
+const KEY='combined_savings_hub_v1';
+const defaultState=()=>({
+ currency:'PHP', dark:false,
+ e100:Array.from({length:100},(_,i)=>({id:i+1,amount:i+1,done:false,date:'',notes:''})),
+ s50:{goal:127500,items:Array.from({length:50},(_,i)=>({id:i+1,amount:(i+1)*50,date:'',done:false}))},
+ w52:{goal:137800,step:100,strategy:'linear',items:Array.from({length:52},(_,i)=>({id:i+1,amount:(i+1)*100,done:false,note:''}))}
+});
+let state=load();
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)); if(x&&x.e100&&x.s50&&x.w52)return x}catch(e){} return defaultState()}
+function save(){localStorage.setItem(KEY,JSON.stringify(state)); updateAll()}
+const symbols={PHP:'₱',USD:'$',EUR:'€',GBP:'£'};
+function money(n){return (symbols[state.currency]||'₱')+Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2})}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.remove('opacity-0','translate-y-4');setTimeout(()=>el.classList.add('opacity-0','translate-y-4'),1800)}
+function go(p){['home','100','50','52'].forEach(x=>document.getElementById('page-'+x).classList.toggle('hidden',x!==p));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===p));window.scrollTo({top:0,behavior:'smooth'}); if(p==='100')render100();if(p==='50')render50();if(p==='52')render52()}
+function toggleDark(){state.dark=!state.dark;document.documentElement.classList.toggle('dark',state.dark);save()}
+function changeCurrency(v){state.currency=v;save();toast('Currency updated')}
+function stats100(){const saved=state.e100.filter(x=>x.done).reduce((a,x)=>a+Number(x.amount),0),goal=state.e100.reduce((a,x)=>a+Number(x.amount),0);return {saved,goal,count:state.e100.filter(x=>x.done).length,p:goal?saved/goal*100:0}}
+function stats50(){const saved=state.s50.items.filter(x=>x.done).reduce((a,x)=>a+Number(x.amount),0),goal=Number(state.s50.goal)||0;return {saved,goal,count:state.s50.items.filter(x=>x.done).length,p:goal?saved/goal*100:0}}
+function stats52(){const saved=state.w52.items.filter(x=>x.done).reduce((a,x)=>a+Number(x.amount),0),goal=Number(state.w52.goal)||0;return {saved,goal,count:state.w52.items.filter(x=>x.done).length,p:goal?saved/goal*100:0}}
+function updateAll(){
+ const a=stats100(),b=stats50(),c=stats52(), saved=a.saved+b.saved+c.saved,goal=a.goal+b.goal+c.goal,done=a.count+b.count+c.count,p=goal?saved/goal*100:0;
+ document.getElementById('homeSaved').textContent=money(saved);document.getElementById('homeGoal').textContent=money(goal);document.getElementById('homeCompleted').textContent=done;document.getElementById('homePercent').textContent=p.toFixed(1)+'%';
+ document.getElementById('combinedBar').style.width=Math.min(100,p)+'%';document.getElementById('combinedText').textContent=money(saved)+' saved of '+money(goal)+' combined goal.';
+ [['100',a],['50',b],['52',c]].forEach(([k,s])=>{document.getElementById('card'+k+'Saved').textContent=money(s.saved)+' saved';document.getElementById('card'+k+'Done').textContent=s.count+'/'+(k==='100'?100:k==='50'?50:52);document.getElementById('bar'+k).style.width=Math.min(100,s.p)+'%'});
+ document.getElementById('s100').textContent=money(a.saved);document.getElementById('g100').textContent=money(a.goal);document.getElementById('c100').textContent=a.count+'/100';document.getElementById('p100').textContent=a.p.toFixed(1)+'%';
+ document.getElementById('s50').textContent=money(b.saved);document.getElementById('g50').textContent=money(b.goal);document.getElementById('c50').textContent=b.count+'/50';document.getElementById('r50').textContent=money(Math.max(0,b.goal-b.saved));document.getElementById('goal50').value=b.goal;
+ document.getElementById('s52').textContent=money(c.saved);document.getElementById('g52').textContent=money(c.goal);document.getElementById('c52').textContent=c.count+'/52';document.getElementById('p52').textContent=c.p.toFixed(1)+'%';document.getElementById('goal52').value=c.goal;document.getElementById('strategy52').value=state.w52.strategy;document.getElementById('step52').value=state.w52.step;
+}
+function render100(){
+ const q=(document.getElementById('search100')?.value||'').toLowerCase();let h='';
+ state.e100.filter(x=>String(x.id).includes(q)||String(x.amount).includes(q)).forEach(x=>h+=`<div class="env-card rounded-2xl p-3 border ${x.done?'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/30':'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}"><div class="flex justify-between items-center"><span class="text-[10px] font-black uppercase text-slate-400">Envelope</span><span class="text-xs font-black">#${x.id}</span></div><div class="text-center my-3"><input type="number" value="${x.amount}" onchange="state.e100[${x.id-1}].amount=Number(this.value)||0;save()" class="w-full text-center bg-transparent text-2xl font-black outline-none"><div class="text-[10px] text-slate-400 mt-1">${x.done?'Completed':'Tap check when saved'}</div></div><div class="flex gap-2"><input type="date" value="${x.date||''}" onchange="state.e100[${x.id-1}].date=this.value;save()" class="min-w-0 flex-1 text-[10px] bg-slate-100 dark:bg-slate-800 rounded-lg px-1 py-2"><button onclick="toggle100(${x.id-1})" class="px-3 rounded-lg ${x.done?'bg-slate-200 dark:bg-slate-800':'bg-emerald-500 text-white'} font-black">${x.done?'↩':'✓'}</button></div></div>`);document.getElementById('grid100').innerHTML=h;updateAll()
+}
+function toggle100(i){state.e100[i].done=!state.e100[i].done;if(state.e100[i].done&&!state.e100[i].date)state.e100[i].date=new Date().toISOString().slice(0,10);save();render100();toast(state.e100[i].done?'Envelope saved!':'Envelope reopened')}
+function bulk100(v){state.e100.forEach(x=>{x.done=v;if(v&&!x.date)x.date=new Date().toISOString().slice(0,10)});save();render100();toast(v?'All 100 marked done':'All 100 cleared')}
+function draw100(){const u=state.e100.filter(x=>!x.done);if(!u.length)return toast('All 100 envelopes are complete!');const x=u[Math.floor(Math.random()*u.length)];document.getElementById('search100').value=String(x.id);render100();toast('Random pick: Envelope #'+x.id+' — '+money(x.amount))}
+function render50(){let h='';state.s50.items.forEach((x,i)=>h+=`<div class="env-card rounded-2xl p-3 border ${x.done?'border-rose-700 bg-rose-800 text-white':'border-rose-200 bg-rose-50 dark:bg-rose-950/30'}"><div class="text-center text-[10px] font-black uppercase opacity-70">Shade ${x.id}</div><div class="flex items-center justify-center mt-2"><span class="font-black">${symbols[state.currency]}</span><input ${x.done?'disabled':''} type="number" value="${x.amount}" onchange="state.s50.items[${i}].amount=Number(this.value)||0;save()" class="w-28 text-center text-2xl font-black bg-transparent outline-none"></div><input ${x.done?'disabled':''} type="date" value="${x.date||''}" onchange="state.s50.items[${i}].date=this.value;save()" class="w-full text-[10px] text-center mt-2 bg-transparent border-b border-current/20 outline-none"><button onclick="toggle50(${i})" class="w-full mt-3 py-2 rounded-xl ${x.done?'bg-white/20':'bg-rose-600 text-white'} text-xs font-black">${x.done?'✓ SEALED':'SEAL ENVELOPE'}</button></div>`);document.getElementById('grid50').innerHTML=h;updateAll()}
+function toggle50(i){state.s50.items[i].done=!state.s50.items[i].done;if(state.s50.items[i].done&&!state.s50.items[i].date)state.s50.items[i].date=new Date().toISOString().slice(0,10);save();render50()}
+function setGoal50(v){state.s50.goal=Number(v)||0;save();render50();toast('50 Shades goal updated')}
+function reset50(){if(confirm('Reset all 50 Shades progress?')){state.s50=defaultState().s50;save();render50();toast('50 Shades reset')}}
+function render52(){let h='';state.w52.items.forEach((x,i)=>h+=`<div class="rounded-2xl p-3 border ${x.done?'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/30':'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'}"><div class="flex justify-between"><span class="text-[10px] font-black text-slate-400">WEEK</span><span class="font-black">#${x.id}</span></div><div class="text-center mt-3 text-xl font-black">${money(x.amount)}</div><input placeholder="Note (optional)" value="${(x.note||'').replace(/"/g,'&quot;')}" onchange="state.w52.items[${i}].note=this.value;save()" class="w-full mt-2 px-2 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] outline-none"><button onclick="toggle52(${i})" class="w-full mt-2 py-2 rounded-xl ${x.done?'bg-slate-200 dark:bg-slate-800':'bg-rose-500 text-white'} text-xs font-black">${x.done?'✓ SAVED':'MARK SAVED'}</button></div>`);document.getElementById('grid52').innerHTML=h;updateAll()}
+function toggle52(i){state.w52.items[i].done=!state.w52.items[i].done;save();render52();toast(state.w52.items[i].done?'Week saved!':'Week reopened')}
+function regen52(){const strategy=document.getElementById('strategy52').value,step=Number(document.getElementById('step52').value)||100;state.w52.strategy=strategy;state.w52.step=step;state.w52.items.forEach((x,i)=>x.amount=strategy==='flat'?step:(strategy==='reverse'?(52-i)*step:(i+1)*step));save();render52();toast('52-week amounts recalculated')}
+function goal52Changed(v){state.w52.goal=Number(v)||0;save();render52();toast('52-week goal updated')}
+function draw52(){const u=state.w52.items.filter(x=>!x.done);if(!u.length)return toast('All 52 weeks are complete!');const x=u[Math.floor(Math.random()*u.length)];toast('Random pick: Week #'+x.id+' — '+money(x.amount))}
+function reset52(){if(confirm('Reset all 52 Weeks progress?')){const d=defaultState().w52;d.goal=state.w52.goal;d.step=state.w52.step;d.strategy=state.w52.strategy;state.w52=d;regen52();}}
+function exportAll(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='savings-challenge-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup downloaded')}
+let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').classList.remove('hidden')});
+async function installApp(){if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installBtn').classList.add('hidden')}else toast('Use your browser menu and choose “Install app” or “Add to Home Screen”.')}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+document.documentElement.classList.toggle('dark',state.dark);document.getElementById('currency').value=state.currency;
+updateAll();go('home');
+</script>
+</body>
+</html>
